@@ -2194,7 +2194,9 @@ function fireDB(){
     async consultaMovs(o){let q=fs.collection('stockapp_movimientos');
       if(o.itemId){const s=await q.where('itemId','==',o.itemId).get();return lee(s).filter(m=>m.fecha>=o.desde&&m.fecha<=o.hasta).sort((a,b)=>b.fecha-a.fecha)}
       q=q.orderBy('fecha','desc');if(o.desde)q=q.where('fecha','>=',o.desde);if(isFinite(o.hasta))q=q.where('fecha','<=',o.hasta);
-      return lee(await q.limit(o.max||500).get())},
+      const tope=o.max||500,out=[];let ult=null; // se lee de a 1000 (Firestore rechaza un limit muy grande)
+      while(out.length<tope){const n=Math.min(1000,tope-out.length),s=await (ult?q.startAfter(ult):q).limit(n).get();out.push(...lee(s));if(s.size<n)break;ult=s.docs[s.docs.length-1]}
+      return out},
     reiniciar(){}
   };
 }
