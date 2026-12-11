@@ -1283,6 +1283,7 @@ async function verHistorial(id,desde,hasta){
 /* ---------- Estadísticas: ingresos y egresos por ítem, mes a mes ---------- */
 const EST_IN=['Compra','Devolución de producción'],EST_OUT=['Consumo de producción'],EST_AJ=['Ajuste de inventario','Relevamiento de stock'];
 const EST_COL={in:'var(--verde)',eg:'var(--rojo)'},estR3=x=>Math.round(x*1000)/1000,estSg=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n)),estCero=()=>Array(12).fill(0);
+function estAncho(){const a=document.getElementById('app');return Math.round(Math.min(820,Math.max(320,(a?a.clientWidth:360)-32)))} // ancho del gráfico = ancho disponible, así en la PC no se agranda el dibujo ni las letras
 function estVentana(){ // los 12 meses que se ven: el actual y los 11 anteriores
   const E=S.est,h=mesDe(Date.now());E.hoy=h;E.mes0=h-11;if(E.mes==null||E.mes>h||E.mes<E.mes0)E.mes=h;
 }
@@ -1367,7 +1368,7 @@ function estPanel(it,R){ // análisis de un ítem: gráfico de 12 meses, número
     ley=E.modo==='juntos'?`<span class="leyenda"><span><i style="--c:var(--verde)"></i>Ingresos</span><span><i style="--c:var(--rojo)"></i>Egresos</span></span>`:'',
     tb=r.in.map((a,m)=>`<tr${m===k?' class="elegido"':''}><td>${esc(mesCorto(E.mes0+m))}${m===11?' (en curso)':''}</td><td class="n" style="color:var(--verde)">${fmt(a)}</td><td class="n" style="color:var(--rojo)">${fmt(r.eg[m])}</td><td class="n">${estSg(estR3(a-r.eg[m]))}</td></tr>`).join('');
   return `<div class="bloque" id="e-panel"><div class="entre" style="align-items:flex-start"><div style="min-width:0"><small class="tenue">Análisis del ítem · ${esc(it.codigo)} · ${esc(AREAS[it.area].n)}</small><h2 style="display:block">${esc(it.descripcion)}</h2><small class="tenue">${esc(rutaCat(it))} · todo en ${u}${mmPor(it)?' · 1 '+u+' = '+fmtMm(mmPor(it)):''}</small></div>${ley}</div>
-    ${estLinea(ser,{w:360,h:160,alt:'Evolución mensual de '+it.descripcion})}
+    ${estLinea(ser,{w:estAncho(),h:170,alt:'Evolución mensual de '+it.descripcion})}
     <small class="tenue">* El último mes está en curso: su tramo va punteado porque todavía no terminó.</small>
     <div class="mets">${tl}</div>
     <details data-k="est-det"${S.abierto['est-det']?' open':''}><summary><small style="color:var(--acento)">Ver mes a mes</small></summary><div class="tabla" style="margin-top:8px"><table><thead><tr><th>Mes</th><th class="n">Ingresó</th><th class="n">Salió</th><th class="n">Neto</th></tr></thead><tbody>${tb}</tbody></table></div></details></div>`;
