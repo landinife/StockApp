@@ -1386,7 +1386,10 @@ function vStats(){
   else{
     const R=estAgrega(),T=estFilas(R,'juntos'),F=E.modo==='juntos'?T:estFilas(R,E.modo),nIn=T.filter(x=>x.a>0).length,nEg=T.filter(x=>x.b>0).length;
     let it=E.sel&&item(E.sel);if(!(it&&estPasa(it))){it=F.length?F[0].it:null;E.sel=it?it.id:null} // el ítem elegido se mantiene al cambiar de mes
+    const nc={};E.movs.forEach(m=>{if(m.anulado||m.motivo==='Anulación'||m.motivo==='Stock inicial'||mesDe(m.fecha)!==E.mes||estCuenta(m))return;const x=item(m.itemId);if(x&&estPasa(x))nc[m.motivo||'Sin motivo']=(nc[m.motivo||'Sin motivo']||0)+1}); // movimientos del mes que no entran en las cuentas
+    const kn=Object.keys(nc),aviso=kn.length?`<small style="color:var(--amar)">No entran en las cuentas de este mes: ${kn.map(k=>esc(k)+' ×'+nc[k]).join(', ')}.${!E.aj&&kn.some(k=>EST_AJ.includes(k))?' Tildá "Incluir ajustes y relevamientos" para sumarlos.':''}</small>`:'';
     cuerpo=`<div class="kpis"><div class="kpi" style="--cc:var(--verde)"><small>Ítems con ingresos</small><b>${nIn}</b></div><div class="kpi" style="--cc:var(--rojo)"><small>Ítems con egresos</small><b>${nEg}</b></div></div>
+      ${aviso}
       ${it?estPanel(it,R):'<div class="vacio">No hay ítems con este filtro.</div>'}
       <div class="sec"><h2>Por ítem · ${esc(mesLargo(E.mes))}</h2><small class="tenue">Tocá un ítem para analizarlo arriba.</small>${F.length?F.map(x=>estFila(x,R)).join(''):'<div class="vacio">Sin movimientos en este mes.</div>'}</div>`;
   }
